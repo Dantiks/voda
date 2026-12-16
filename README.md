@@ -4,7 +4,8 @@
 
 VODA is a people-owned water monitoring network for Central Asia: low-cost ground sensors, open satellite data and AI, shown on one live map with alerts in local languages (Kyrgyz, Uzbek, Tajik, Kazakh, Turkmen, Russian, English).
 
-![VODA prototype](screenshot.png)
+![VODA prototype, light](screenshot.png)
+![VODA prototype, dark](screenshot-dark.png)
 
 ## What works today (prototype)
 - **14 virtual river stations** on the Naryn, Syr Darya, Amu Darya, Chu, Zeravshan, Vakhsh, Panj, Talas, Kara Darya and Chirchik.
@@ -13,6 +14,9 @@ VODA is a people-owned water monitoring network for Central Asia: low-cost groun
 - **Mountain snow depth** today in the Tien Shan and Pamir (Open-Meteo) — the water that feeds next summer's rivers.
 - **Alerts in the local language** of each country, generated from the real data.
 - 90-day chart of flow vs. norm for any station (click a dot on the map).
+- **90-day replay**: play or scrub the timeline and watch every station change colour day by day.
+- Zoom and pan the map, click alerts or river rows to fly to a station, switch alert language (KY, UZ, TJ, KZ, TM, RU, EN).
+- Light and dark theme (glass UI).
 
 ## What is not built yet
 - VODA's own ground sensors (water level, flow, quality) — planned for Year 1.
