@@ -220,7 +220,8 @@ body > dialog button { margin-right: 8px; }
 
 [data-theme=dark] #agent-app { --ns-bg: rgba(4,24,38,.7); --ns-fg: #e4f6ff; --ns-border: rgba(140,220,255,.2); --ns-panelbg: rgba(4,24,38,.7); --ns-msgbg: #0b3550; --ns-muted: #9cc4d6; }
 #agent-app.ns-composed-app [data-ns-slot="chat"] { height: 560px; }
-.app{height:100vh}
+.app{height:auto;min-height:100vh;grid-template-rows:64px minmax(620px,1fr) auto}
+@media (max-width:1100px){main{grid-template-columns:1fr}.mapwrap{height:520px}footer{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.app{grid-template-rows:auto auto auto}}
 </style>
 </head>
 <body>
