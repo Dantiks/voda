@@ -10,7 +10,7 @@ VODA is a people-owned water monitoring network for Central Asia: low-cost groun
 ## What works today (prototype)
 - **14 virtual river stations** on the Naryn, Syr Darya, Amu Darya, Chu, Zeravshan, Vakhsh, Panj, Talas, Kara Darya and Chirchik.
 - **Real river discharge** from the Copernicus GloFAS hydrological model (via the Open-Meteo Flood API), loaded live in the browser.
-- **15-year norm** (2011–2025) for every station and day of the year; each station is coloured by % of norm (normal / watch / alert).
+- **15-year norm** (2011–2025) for every station and day of the year, precomputed from GloFAS and embedded in the page; each station is coloured by % of norm (normal / watch / alert).
 - **Mountain snow depth** today in the Tien Shan and Pamir (Open-Meteo) — the water that feeds next summer's rivers.
 - **Alerts in the local language** of each country, generated from the real data.
 - 90-day chart of flow vs. norm for any station (click a dot on the map).
