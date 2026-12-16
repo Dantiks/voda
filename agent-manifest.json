@@ -1,0 +1,85 @@
+{
+  "brand": "VODA Water Assistant",
+  "networks": [
+    {
+      "name": "voda_water",
+      "front_man": "voda_assistant",
+      "hocon": "./voda_water.network.json",
+      "description": "Ask about rivers, snow and water alerts in Central Asia, from live open data on the VODA map.",
+      "tags": [
+        "agentified-website",
+        "water",
+        "climate",
+        "central-asia"
+      ],
+      "sample_queries": [
+        "How is the Chu river at Tokmok compared with normal?",
+        "Which rivers are below norm right now?",
+        "Show me the Syr Darya at Chinaz and how it changed over the last 3 months",
+        "Show the alerts in Kyrgyz",
+        "Write an SMS in Uzbek for farmers near Chinaz about the Syr Darya",
+        "Will there be a drought in Bishkek next summer?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only. Other agent sites may call this network and read public water data through the action bridge."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "voda_water",
+    "front_man": "voda_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0b6e99"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "voda_water",
+        "front_man": "voda_assistant",
+        "aliases": [
+          "voda_water",
+          "voda_assistant"
+        ],
+        "url": "voda_water"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_water_status",
+      "get_station_history",
+      "show_station",
+      "show_date",
+      "set_alert_language",
+      "set_theme"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "voda_water"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

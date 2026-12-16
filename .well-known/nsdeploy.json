@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "voda_water",
+      "front_man": "voda_assistant",
+      "aliases": [
+        "voda_water",
+        "voda_assistant"
+      ],
+      "url": "voda_water"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
