@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VODA — Central Asia's water, live</title>
+<style>
+:root{--glass:rgba(255,255,255,.42);--line:rgba(255,255,255,.85);--txt:#0b2a3c;--dim:rgba(11,42,60,.55);--blue:#0aa5e0;--aqua:#38d1f5;--ok:#13a9e8;--warn:#ff9f0a;--bad:#ff3b30}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Inter,Arial,sans-serif;color:var(--txt);background:linear-gradient(160deg,#f4fcff 0%,#e2f6ff 45%,#ccefff 100%);overflow:hidden;-webkit-font-smoothing:antialiased}
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.75;animation:drift 26s ease-in-out infinite alternate}
+.b1{width:760px;height:760px;left:-200px;top:-260px;background:#a8e6ff}
+.b2{width:640px;height:640px;right:-160px;top:80px;background:#b9f3ee;animation-delay:-9s}
+.b3{width:600px;height:600px;left:32%;bottom:-320px;background:#cfe3ff;animation-delay:-16s}
+.b4{width:380px;height:380px;left:55%;top:-120px;background:#e8fbff;animation-delay:-4s}
+@keyframes drift{to{transform:translate(90px,70px) scale(1.12)}}
+.caustic{position:fixed;inset:-20%;z-index:0;opacity:.35;background:
+ radial-gradient(ellipse 40px 18px at 20% 30%,#fff 0,transparent 70%),radial-gradient(ellipse 60px 22px at 70% 20%,#fff 0,transparent 70%),
+ radial-gradient(ellipse 50px 20px at 40% 70%,#fff 0,transparent 70%),radial-gradient(ellipse 70px 26px at 85% 75%,#fff 0,transparent 70%);
+ filter:blur(6px);animation:caus 18s ease-in-out infinite alternate}
+@keyframes caus{to{transform:translate(4%,3%) rotate(3deg)}}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:26px;backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);box-shadow:0 18px 50px rgba(20,110,160,.13),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.4)}
+.app{position:relative;z-index:1;height:100%;display:grid;grid-template-rows:64px 1fr 92px;gap:16px;padding:18px 22px}
+header{display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+.logo{display:flex;align-items:center;gap:12px;font-weight:600;letter-spacing:.32em;font-size:18px}
+.drop{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:linear-gradient(135deg,#bff0ff,#18aef0);box-shadow:0 6px 18px rgba(24,174,240,.45),inset 0 2px 3px rgba(255,255,255,.9)}
+.seg{display:flex;padding:4px;border-radius:14px;background:rgba(255,255,255,.35);border:1px solid var(--line)}
+.seg button{all:unset;cursor:pointer;padding:7px 18px;border-radius:10px;font-size:13px;color:var(--dim);transition:.25s}
+.seg button.on{background:#fff;color:var(--txt);box-shadow:0 2px 10px rgba(20,110,160,.15)}
+.pill{font-size:12px;color:var(--dim);display:flex;align-items:center;gap:8px}
+.live{width:8px;height:8px;border-radius:50%;background:#20c997;box-shadow:0 0 10px #20c997;animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+main{display:grid;grid-template-columns:300px 1fr 340px;gap:16px;min-height:0}
+.col{display:flex;flex-direction:column;gap:16px;min-height:0}
+.card{padding:16px 20px}
+.k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.big{font-size:34px;font-weight:600;letter-spacing:-.02em;margin-top:6px}
+.big small{font-size:15px;font-weight:500;color:var(--dim);margin-left:4px}
+.sub{font-size:12.5px;color:var(--dim);margin-top:4px;line-height:1.35}
+.mapwrap{position:relative;overflow:hidden;padding:0}
+.mapwrap svg{width:100%;height:100%;display:block}
+.maptitle{position:absolute;left:22px;top:18px}
+.maptitle h1{font-size:28px;font-weight:600;letter-spacing:-.02em}
+.legend{position:absolute;left:22px;bottom:18px;display:flex;gap:16px;font-size:12px;color:var(--dim)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.river{fill:none;stroke:url(#rg);stroke-width:3;stroke-linecap:round;filter:url(#glow)}
+.flow{fill:none;stroke:#fff;stroke-width:1.6;stroke-dasharray:2 16;stroke-linecap:round;animation:flow 3s linear infinite;opacity:.95}
+@keyframes flow{to{stroke-dashoffset:-200}}
+.lake{fill:rgba(56,200,245,.28);stroke:rgba(255,255,255,.95);stroke-width:1.2}
+.glacier{fill:#fff;stroke:rgba(10,140,210,.35);stroke-width:1}
+.sensor circle.c{fill:var(--ok);stroke:#fff;stroke-width:1.5}
+.sensor circle.r{fill:none;stroke:var(--ok);stroke-width:1.2;animation:ring 2.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.sensor.warn circle.c{fill:var(--warn)}.sensor.warn circle.r{stroke:var(--warn)}
+.sensor.bad circle.c{fill:var(--bad)}.sensor.bad circle.r{stroke:var(--bad)}
+.sensor.sel circle.c{r:6}
+@keyframes ring{0%{transform:scale(.6);opacity:1}100%{transform:scale(3.2);opacity:0}}
+.sensor{cursor:pointer}
+.drone{fill:#fff;stroke:#0aa5e0;stroke-width:1.2}
+.label{font-size:11px;fill:rgba(11,42,60,.5);letter-spacing:.04em}
+.alert{display:flex;gap:12px;padding:11px 0;border-top:1px solid rgba(11,42,60,.07)}
+.alert:first-of-type{border-top:0}
+.dot{flex:0 0 10px;height:10px;border-radius:50%;margin-top:5px}
+.alert b{font-weight:600;font-size:13.5px}
+.alert p{font-size:12.5px;color:var(--dim);margin-top:3px;line-height:1.35}
+.lang{display:inline-block;font-size:10px;padding:2px 7px;border-radius:6px;background:#fff;margin-left:6px;color:var(--txt);vertical-align:2px;box-shadow:0 1px 4px rgba(20,110,160,.12)}
+.bar{height:6px;border-radius:6px;background:rgba(11,42,60,.07);overflow:hidden;margin-top:10px}
+.bar span{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#8be6ff,#0aa5e0)}
+.row{display:flex;justify-content:space-between;font-size:13px;margin-top:9px;color:var(--dim)}
+.row b{color:var(--txt);font-weight:500}
+footer{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+footer .card{display:flex;flex-direction:column;justify-content:center;padding:14px 20px}
+footer .big{font-size:22px;margin-top:2px}
+.spark{width:100%;height:70px;margin-top:8px}
+.layers{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.layer{display:flex;align-items:center;gap:12px;padding:7px 12px;border-radius:14px;background:rgba(255,255,255,.5);border:1px solid #fff;font-size:13px}
+.layer .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,#e3f8ff,#bfeeff);font-size:15px;color:#0a8fd0}
+.layer small{display:block;color:var(--dim);font-size:11px;margin-top:2px}
+.soon{margin-left:auto;font-size:10px;color:var(--dim);border:1px solid rgba(11,42,60,.15);padding:2px 8px;border-radius:8px}
+.soon.now{color:#0a8f6a;border-color:rgba(10,143,106,.35)}
+.tip{position:absolute;pointer-events:none;padding:12px 14px;border-radius:16px;font-size:12px;min-width:200px;opacity:0;transition:opacity .2s;z-index:3}
+.tip b{font-size:13px}
+.badge{position:fixed;right:24px;bottom:6px;font-size:10px;color:rgba(11,42,60,.45);z-index:2;letter-spacing:.05em}
+.loading{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--dim);z-index:2}
+.loading span{padding:12px 18px;border-radius:16px}
+.leg2{display:flex;gap:14px;font-size:11px;color:var(--dim);margin-top:4px}
+.leg2 i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+</style>
+</head>
+<body>
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div>
+<div class="caustic"></div>
+<div class="app">
+  <header class="glass">
+    <div class="logo"><div class="drop"></div>VODA</div>
+    <div class="seg" id="seg"><button class="on" data-m="ground">Ground</button><button data-m="air">Air</button><button data-m="orbit">Orbit</button></div>
+    <div class="pill"><span class="live"></span>Central Asia · <span id="asof">loading…</span></div>
+  </header>
+  <main>
+    <div class="col">
+      <div class="glass card">
+        <div class="k">Aral Sea basin · river flow now</div>
+        <div class="big" id="basin">—</div>
+        <div class="sub">of the 15-year norm for this time of year</div>
+        <div class="bar"><span id="basinbar" style="width:0"></span></div>
+        <div id="rivrows"></div>
+      </div>
+      <div class="glass card">
+        <div class="k">Snow in the mountains · today</div>
+        <div class="big" id="snow">—</div>
+        <div class="sub">average snow depth in Tien Shan &amp; Pamir — next summer's river water</div>
+        <div id="snowrows"></div>
+      </div>
+      <div class="glass card" style="flex:1">
+        <div class="k">Network layers</div>
+        <div class="layers">
+          <div class="layer"><div class="ic">◎</div><div>Orbit · open satellites<small>Copernicus river model, snow</small></div><span class="soon now">Live</span></div>
+          <div class="layer"><div class="ic">◉</div><div>VODA ground sensors<small>level · flow · quality</small></div><span class="soon">Year 1</span></div>
+          <div class="layer"><div class="ic">✈︎</div><div>VODA drones<small>glaciers · water samples</small></div><span class="soon">Year 2</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass mapwrap" id="map">
+      <div class="maptitle"><div class="k">Live water map</div><h1>Central Asia</h1></div>
+      <svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" id="svg">
+        <defs>
+          <linearGradient id="rg" x1="1" x2="0"><stop offset="0" stop-color="#c9f3ff"/><stop offset="1" stop-color="#0a9be0"/></linearGradient>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <g id="grid" stroke="rgba(10,90,140,.06)" stroke-width="1"></g>
+        <g id="glaciers"></g><g id="lakes"></g><g id="rivers"></g><g id="labels"></g><g id="drones"></g><g id="sensors"></g>
+      </svg>
+      <div class="legend"><span><i style="background:var(--ok)"></i>Normal</span><span><i style="background:var(--warn)"></i>Watch</span><span><i style="background:var(--bad)"></i>Alert</span><span><i style="background:#fff;box-shadow:0 0 0 1px #9bd"></i>Glacier</span></div>
+      <div class="tip glass" id="tip"></div>
+      <div class="loading" id="loading"><span class="glass">Loading live river data from Copernicus…</span></div>
+    </div>
+
+    <div class="col">
+      <div class="glass card">
+        <div class="k" id="selk">Station</div>
+        <div class="big"><span id="selq">—</span><small>m³/s</small></div>
+        <div class="sub" id="sels">river flow</div>
+        <svg class="spark" viewBox="0 0 300 70" preserveAspectRatio="none"><defs><linearGradient id="gb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#38d1f5" stop-opacity=".45"/><stop offset="1" stop-color="#38d1f5" stop-opacity="0"/></linearGradient></defs><path id="normp" fill="none" stroke="rgba(11,42,60,.35)" stroke-width="1.4" stroke-dasharray="4 4"/><path id="area" fill="url(#gb)"/><path id="line" fill="none" stroke="#0aa5e0" stroke-width="2.2"/></svg>
+        <div class="leg2"><span><i style="background:#0aa5e0"></i>last 90 days</span><span><i style="background:rgba(11,42,60,.35)"></i>15-year norm</span></div>
+      </div>
+      <div class="glass card" style="flex:1;overflow:hidden">
+        <div class="k">Alerts · sent to phones</div>
+        <div style="margin-top:6px" id="alerts"></div>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <div class="glass card"><div class="k">Stations live</div><div class="big" id="f1">—</div></div>
+    <div class="glass card"><div class="k">Countries</div><div class="big">5</div></div>
+    <div class="glass card"><div class="k">Below norm</div><div class="big" id="f3">—</div></div>
+    <div class="glass card"><div class="k">Years of history</div><div class="big">15</div></div>
+    <div class="glass card"><div class="k">Data updated</div><div class="big" id="f5">—</div></div>
+  </footer>
+</div>
+<div class="badge">PROTOTYPE · real river flow: Copernicus GloFAS via Open-Meteo · snow: Open-Meteo · VODA ground sensors: coming</div>
+<script>
+const STATIONS=[
+ {id:"VD-01",river:"Naryn",place:"Naryn",lat:41.425,lon:75.825,c:"KG",basin:"syr"},
+ {id:"VD-02",river:"Naryn",place:"Uchkurgan",lat:41.275,lon:72.125,c:"KG",basin:"syr",main:"Naryn"},
+ {id:"VD-03",river:"Syr Darya",place:"Chinaz",lat:40.975,lon:68.625,c:"UZ",basin:"syr",main:"Syr Darya"},
+ {id:"VD-04",river:"Syr Darya",place:"Kyzylorda",lat:44.875,lon:65.375,c:"KZ",basin:"syr"},
+ {id:"VD-05",river:"Amu Darya",place:"Termez",lat:37.175,lon:67.225,c:"UZ",basin:"amu"},
+ {id:"VD-06",river:"Amu Darya",place:"Kerki",lat:37.675,lon:65.375,c:"TM",basin:"amu",main:"Amu Darya"},
+ {id:"VD-07",river:"Amu Darya",place:"Takhiatash",lat:42.475,lon:59.525,c:"UZ",basin:"amu"},
+ {id:"VD-08",river:"Chu",place:"Tokmok",lat:42.875,lon:75.125,c:"KG",basin:"chu",main:"Chu"},
+ {id:"VD-10",river:"Zeravshan",place:"Samarkand",lat:39.775,lon:66.775,c:"UZ",basin:"amu"},
+ {id:"VD-11",river:"Vakhsh",place:"Nurek",lat:38.325,lon:69.275,c:"TJ",basin:"amu"},
+ {id:"VD-12",river:"Panj",place:"Khorog",lat:37.575,lon:71.425,c:"TJ",basin:"amu"},
+ {id:"VD-13",river:"Talas",place:"Talas",lat:42.525,lon:72.075,c:"KG",basin:"talas"},
+ {id:"VD-14",river:"Kara Darya",place:"Andijan",lat:40.775,lon:73.025,c:"UZ",basin:"syr"},
+ {id:"VD-15",river:"Chirchik",place:"Tashkent",lat:41.275,lon:69.375,c:"UZ",basin:"syr"}
+];
+const SNOW=[["Tien Shan · Naryn",41.6,75.2],["Tien Shan · Ala-Too",42.5,74.6],["Pamir · Gorno-Badakhshan",38.2,72.6]];
+const API="https://flood-api.open-meteo.com/v1/flood";
+const P=(lon,lat)=>[(lon-55)/25*1000,(48-lat)/12*600];
+const svg=document.getElementById('svg'),S=(t,a,p)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const path=a=>{const q=a.map(p=>P(...p));let d=`M${q[0]}`;for(let i=1;i<q.length;i++){const [x0,y0]=q[i-1],[x1,y1]=q[i];d+=` Q${x0},${y0} ${(x0+x1)/2},${(y0+y1)/2}`}return d+` T${q[q.length-1]}`};
+const grid=document.getElementById('grid');for(let x=0;x<=1000;x+=40)S('line',{x1:x,y1:0,x2:x,y2:600},grid);for(let y=0;y<=600;y+=40)S('line',{x1:0,y1:y,x2:1000,y2:y},grid);
+const rivers={"Syr Darya":[[78.2,41.6],[77,41.5],[75.825,41.425],[74.5,41.6],[73.2,41.75],[72.125,41.275],[71.2,40.9],[69.8,40.4],[68.625,40.975],[67.8,41.6],[66.6,43.4],[65.375,44.875],[63.5,45.7],[61.5,46.1]],
+ "Amu Darya":[[74.5,37.2],[73,37.2],[71.425,37.575],[70.2,37.4],[68.6,37.1],[67.225,37.175],[65.375,37.675],[63.6,39.1],[61.5,41],[59.525,42.475],[59.4,44]],
+ "Chu":[[76.4,42.4],[75.125,42.875],[74.2,42.9],[73,43.8],[71.8,44.6]],"Ili":[[80.5,43.7],[78.5,43.9],[77,44.3],[75.6,45.7]],
+ "Zeravshan":[[70.5,39.4],[68.4,39.6],[66.775,39.775],[64.4,39.8]],"Vakhsh":[[71.5,39.2],[70.2,38.9],[69.275,38.325],[68.6,37.6],[68.3,37.15]],
+ "Talas":[[73.4,42.4],[72.075,42.525],[71.3,42.9]],"Chirchik":[[70.4,41.7],[69.375,41.275],[68.9,41]],"Kara Darya":[[74.2,40.5],[73.025,40.775],[71.9,40.95]]};
+const R=document.getElementById('rivers');for(const n in rivers){const d=path(rivers[n]);S('path',{d,class:'river'},R);S('path',{d,class:'flow'},R)}
+const L=document.getElementById('lakes');const lake=(lon,lat,rx,ry,rot)=>{const [x,y]=P(lon,lat);S('ellipse',{cx:x,cy:y,rx,ry,transform:`rotate(${rot||0} ${x} ${y})`,class:'lake'},L)};
+lake(59.6,45.2,34,46,10);lake(77.3,42.4,32,9,-6);lake(74.6,46.4,70,9,-22);lake(72.8,41.75,9,5,0);lake(69.4,38.4,6,4,0);lake(68.1,41.2,9,5,20);lake(77.4,43.95,10,4,-10);
+const G=document.getElementById('glaciers');[[78.6,42],[79.8,42.1],[77.6,41.9],[75.6,41.3],[73.2,39.3],[72.3,38.9],[74.6,38.6],[71.2,39],[70.5,39.1],[80.2,42.6],[76.8,41.6]].forEach(([a,b])=>{const [x,y]=P(a,b);S('polygon',{points:`${x},${y-7} ${x+6},${y+5} ${x-6},${y+5}`,class:'glacier'},G)});
+const LB=document.getElementById('labels');[["Aral Sea",58.4,46.6],["Issyk-Kul",76.4,43.1],["Balkhash",73.3,47.3],["Tien Shan",78.3,41],["Pamir",72.3,37.9],["Bishkek",74.3,43.3],["Tashkent",69.1,41.75],["Dushanbe",68.4,38.75],["Almaty",76.8,43.4],["Ashgabat",58.2,37.7]].forEach(([t,a,b])=>{const [x,y]=P(a,b);S('text',{x,y,class:'label'},LB).textContent=t});
+const D=document.getElementById('drones');const routes=[rivers["Syr Darya"].slice(0,6),rivers["Amu Darya"].slice(0,5)];
+const drones=routes.map(r=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',path(r));return {p,len:0,el:S('circle',{r:3.5,class:'drone'},D),t:Math.random()}});
+D.style.opacity=0;
+(function tick(){drones.forEach(d=>{if(!d.len)d.len=d.p.getTotalLength();d.t=(d.t+0.0012)%1;const pt=d.p.getPointAtLength(d.t*d.len);d.el.setAttribute('cx',pt.x);d.el.setAttribute('cy',pt.y)});requestAnimationFrame(tick)})();
+const SG=document.getElementById('sensors');
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#seg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');const m=b.dataset.m;
+ SG.style.opacity=m==='air'?.45:1;D.style.opacity=m==='air'?1:0;G.style.opacity=m==='orbit'?1:.85;grid.style.opacity=m==='orbit'?2:1});
+
+const fmtD=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const status=p=>p<50||p>250?'bad':(p<75||p>160?'warn':'ok');
+const TXT={
+ KG:{l:"KY",low:p=>`Суу агымы нормадан төмөн: ${p}%. Сугатты алдын ала пландаңыз.`,high:p=>`Суу агымы нормадан жогору: ${p}%. Жээкке жакын болбоңуз.`},
+ UZ:{l:"UZ",low:p=>`Suv sarfi me'yordan past: ${p}%. Sug'orishni oldindan rejalashtiring.`,high:p=>`Suv sarfi me'yordan yuqori: ${p}%. Qirg'oqdan uzoq turing.`},
+ TJ:{l:"TJ",low:p=>`Ҷараёни об аз меъёр паст: ${p}%. Обёриро пешакӣ ба нақша гиред.`,high:p=>`Ҷараёни об аз меъёр баланд: ${p}%. Аз соҳил дур бошед.`},
+ KZ:{l:"KZ",low:p=>`Су ағыны нормадан төмен: ${p}%. Суаруды алдын ала жоспарлаңыз.`,high:p=>`Су ағыны нормадан жоғары: ${p}%. Жағалаудан аулақ болыңыз.`},
+ TM:{l:"TM",low:p=>`Suw akymy kadadan pes: ${p}%. Suwaryşy öňünden meýilleşdiriň.`,high:p=>`Suw akymy kadadan ýokary: ${p}%. Kenardan daşda duruň.`}
+};
+let st=[];
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
+async function load(){
+ const la=STATIONS.map(s=>s.lat).join(','),lo=STATIONS.map(s=>s.lon).join(',');
+ const today=new Date().toISOString().slice(0,10);
+ const [recent,clim]=await Promise.all([
+  getJSON(`${API}?latitude=${la}&longitude=${lo}&daily=river_discharge&past_days=92&forecast_days=1`),
+  (async()=>{const key='voda_clim_v1';const c=localStorage.getItem(key);if(c){const o=JSON.parse(c);if(o.d===today)return o.v}
+   const v=await getJSON(`${API}?latitude=${la}&longitude=${lo}&daily=river_discharge&start_date=2011-01-01&end_date=2025-12-31`);
+   try{localStorage.setItem(key,JSON.stringify({d:today,v}))}catch(e){}return v})()
+ ]);
+ st=STATIONS.map((s,i)=>{
+  const t=recent[i].daily.time,q=recent[i].daily.river_discharge;
+  let last=q.length-1;while(last>0&&!(q[last]>0))last--;
+  const ct=clim[i].daily.time,cq=clim[i].daily.river_discharge;
+  const byDoy={};ct.forEach((d,j)=>{const dt=new Date(d+'T00:00:00Z');const doy=Math.floor((dt-Date.UTC(dt.getUTCFullYear(),0,0))/864e5);(byDoy[doy]=byDoy[doy]||[]).push(cq[j])});
+  const norm=d=>{const dt=new Date(d+'T00:00:00Z');const doy=Math.floor((dt-Date.UTC(dt.getUTCFullYear(),0,0))/864e5);let s=0,n=0;for(let k=-7;k<=7;k++){const a=byDoy[((doy+k-1+365)%365)+1]||[];a.forEach(v=>{if(v!=null){s+=v;n++}})}return n?s/n:null};
+  const series=t.slice(0,last+1).map((d,j)=>({d,q:q[j],n:norm(d)}));
+  const cur=q[last],nm=norm(t[last]);const pct=Math.round(cur/nm*100);
+  return {...s,date:t[last],cur,norm:nm,pct,stat:status(pct),series};
+ });
+ render();
+}
+function render(){
+ document.getElementById('loading').remove();
+ const date=st.map(s=>s.date).sort().pop();document.getElementById('asof').textContent='river flow as of '+fmtD(date);document.getElementById('f5').textContent=fmtD(date);
+ document.getElementById('f1').textContent=st.length;document.getElementById('f3').textContent=st.filter(s=>s.pct<75).length+' / '+st.length;
+ const bs=st.filter(s=>s.basin==='syr'||s.basin==='amu');const bp=Math.round(bs.reduce((a,s)=>a+s.cur,0)/bs.reduce((a,s)=>a+s.norm,0)*100);
+ document.getElementById('basin').textContent=bp+'%';document.getElementById('basinbar').style.width=Math.min(bp,100)+'%';
+ document.getElementById('rivrows').innerHTML=st.filter(s=>s.main).map(s=>`<div class="row"><span>${s.main} · ${s.place}</span><b>${s.pct}%</b></div>`).join('');
+ const tip=document.getElementById('tip'),map=document.getElementById('map');
+ st.forEach((s,i)=>{const [x,y]=P(s.lon,s.lat);const g=S('g',{class:'sensor '+(s.stat==='ok'?'':s.stat)},SG);s.g=g;const r=S('circle',{cx:x,cy:y,r:5,class:'r'},g);r.style.animationDelay=(i*.37)+'s';S('circle',{cx:x,cy:y,r:4.5,class:'c'},g);
+  g.addEventListener('mouseenter',()=>{tip.innerHTML=`<b>${s.river} · ${s.place}</b><div class="k" style="margin-top:4px">${s.id} · ${s.c}</div><div class="row"><span>Flow</span><b>${s.cur.toFixed(1)} m³/s</b></div><div class="row"><span>Norm</span><b>${s.norm.toFixed(1)} m³/s</b></div><div class="row"><span>Of norm</span><b>${s.pct}%</b></div>`;
+   const rc=map.getBoundingClientRect(),sr=svg.getBoundingClientRect(),sc=Math.min(sr.width/1000,sr.height/600),ox=(sr.width-1000*sc)/2,oy=(sr.height-600*sc)/2;
+   tip.style.left=(sr.left-rc.left+ox+x*sc+14)+'px';tip.style.top=(sr.top-rc.top+oy+y*sc-20)+'px';tip.style.opacity=1});
+  g.addEventListener('mouseleave',()=>tip.style.opacity=0);g.addEventListener('click',()=>select(s))});
+ select(st[1]);
+ const al=[...st].sort((a,b)=>Math.abs(Math.log(b.pct/100))-Math.abs(Math.log(a.pct/100)));const seen=new Set(),out=[];
+ for(const s of al){if(out.length>=4)break;if(seen.has(s.c))continue;seen.add(s.c);out.push(s)}
+ const col={ok:'var(--ok)',warn:'var(--warn)',bad:'var(--bad)'};
+ document.getElementById('alerts').innerHTML=out.map(s=>{const T=TXT[s.c],low=s.pct<100;const title=s.stat==='ok'?`${s.river} within norm`:(low?`Low flow · ${s.river}`:`High flow · ${s.river}`);
+  const msg=s.stat==='ok'?(low?T.low(s.pct):T.high(s.pct)):(low?T.low(s.pct):T.high(s.pct));
+  return `<div class="alert"><div class="dot" style="background:${col[s.stat]};box-shadow:0 0 8px ${col[s.stat]}"></div><div><b>${title}<span class="lang">${T.l}</span></b><p>${s.place}: ${msg}</p></div></div>`}).join('');
+}
+function select(s){st.forEach(x=>x.g&&x.g.classList.remove('sel'));s.g.classList.add('sel');
+ document.getElementById('selk').textContent=`Station ${s.id} · ${s.river} · ${s.place}`;document.getElementById('selq').textContent=s.cur.toFixed(1);
+ document.getElementById('sels').textContent=`river flow · ${s.pct}% of norm · ${fmtD(s.date)}`;
+ const a=s.series.filter(p=>p.q!=null&&p.n!=null),w=300,h=70;const mx=Math.max(...a.map(p=>Math.max(p.q,p.n)))*1.1,mn=Math.min(...a.map(p=>Math.min(p.q,p.n)))*.9;
+ const X=i=>i/(a.length-1)*w,Y=v=>h-(v-mn)/(mx-mn)*h;
+ const d='M'+a.map((p,i)=>X(i)+','+Y(p.q)).join(' L');document.getElementById('line').setAttribute('d',d);document.getElementById('area').setAttribute('d',d+` L${w},${h} L0,${h}Z`);
+ document.getElementById('normp').setAttribute('d','M'+a.map((p,i)=>X(i)+','+Y(p.n)).join(' L'))}
+async function snow(){
+ try{const v=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${SNOW.map(s=>s[1]).join(',')}&longitude=${SNOW.map(s=>s[2]).join(',')}&current=snow_depth,temperature_2m`);
+  const a=(Array.isArray(v)?v:[v]).map((r,i)=>({n:SNOW[i][0],d:r.current.snow_depth*100,t:r.current.temperature_2m}));
+  document.getElementById('snow').innerHTML=Math.round(a.reduce((x,r)=>x+r.d,0)/a.length)+'<small>cm</small>';
+  document.getElementById('snowrows').innerHTML=a.map(r=>`<div class="row"><span>${r.n}</span><b>${Math.round(r.d)} cm · ${Math.round(r.t)}°</b></div>`).join('')}catch(e){document.getElementById('snow').textContent='—'}}
+load().catch(e=>{document.getElementById('loading').innerHTML='<span class="glass">Could not load live data — check connection</span>';console.error(e)});
+snow();
+</script>
+</body>
+</html>
